@@ -1482,7 +1482,7 @@ function marketCategory(c){marketFilter=c;document.querySelectorAll("[data-marke
 async function marketLoadShops(){
  const host=document.getElementById("marketShopList");if(typeof tifoDb==="undefined"||!tifoDb){host.innerHTML='<div class="market-empty">Firebase connect nahi hua. Refresh karke dobara try karein.</div>';return;}
  try{
-  const snap=await tifoDb.collection("merchants").where("status","==","approved").get();
+  const snap=await tifoDb.collection("merchantPublic").where("status","==","approved").get();
   marketShops=snap.docs.map(d=>({id:d.id,...d.data()}));
   const menuSnaps=await Promise.all(marketShops.map(x=>tifoDb.collection("merchantMenu").where("merchantId","==",x.id).get().catch(()=>null)));
   marketAllDishes=[];marketMenusByShop={};

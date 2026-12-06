@@ -1,0 +1,136 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && request.auth.uid == "DicY4PAU4uRWnBUXTybKlJnKbxg1"
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == "admin";
+    }
+
+    function ownsMerchant(merchantId) {
+      return signedIn() && request.auth.uid == merchantId;
+    }
+
+    function approvedMerchant(merchantId) {
+      return exists(/databases/$(database)/documents/merchants/$(merchantId))
+        && get(/databases/$(database)/documents/merchants/$(merchantId)).data.status == "approved";
+    }
+
+    // Private merchant profile: bank, FSSAI and owner details are never public.
+    match /merchants/{merchantId} {
+      allow create: if ownsMerchant(merchantId)
+        && request.resource.data.merchantId == merchantId
+        && request.resource.data.status == "pending"
+        && request.resource.data.commissionPercent == 20
+        && request.resource.data.payoutMode == "manual_by_tifo_admin";
+      allow read: if isAdmin() || ownsMerchant(merchantId);
+      allow update, delete: if isAdmin();
+    }
+
+    // Public storefront fields only. Customer app reads this collection.
+    match /merchantPublic/{merchantId} {
+      allow read: if isAdmin()
+        || ownsMerchant(merchantId)
+        || resource.data.status == "approved";
+      allow create: if ownsMerchant(merchantId)
+        && request.resource.data.merchantId == merchantId
+        && request.resource.data.status == "pending";
+      allow update, delete: if isAdmin();
+    }
+
+    // Menu items: owner controls their own items; customers see approved shops only.
+    match /merchantMenu/{itemId} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.merchantId == request.auth.uid)
+        || (resource.data.merchantId is string && approvedMerchant(resource.data.merchantId));
+      allow create: if signedIn()
+        && request.resource.data.merchantId == request.auth.uid
+        && exists(/databases/$(database)/documents/merchants/$(request.auth.uid))
+        && get(/databases/$(database)/documents/merchants/$(request.auth.uid)).data.status in ["pending", "approved"];
+      allow update, delete: if isAdmin()
+        || (signedIn()
+          && resource.data.merchantId == request.auth.uid
+          && request.resource.data.merchantId == resource.data.merchantId
+          && exists(/databases/$(database)/documents/merchants/$(request.auth.uid))
+          && get(/databases/$(database)/documents/merchants/$(request.auth.uid)).data.status in ["pending", "approved"]);
+    }
+
+    // One shared order document is used by Customer App, Merchant Portal and Admin.
+    match /orders/{orderId} {
+      allow create: if signedIn()
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.orderId == orderId
+        && request.resource.data.keys().hasAll([
+          "orderId", "createdAt", "name", "phone", "address",
+          "items", "total", "status", "customerUid"
+        ])
+        && request.resource.data.orderId is string
+        && request.resource.data.name is string
+        && request.resource.data.phone is string
+        && request.resource.data.address is string
+        && request.resource.data.items is list
+        && request.resource.data.total is number
+        && request.resource.data.status is string;
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.customerUid == request.auth.uid)
+        || (signedIn()
+          && resource.data.merchantId == request.auth.uid
+          && approvedMerchant(request.auth.uid));
+      allow update, delete: if isAdmin();
+      allow update: if signedIn()
+        && resource.data.merchantId == request.auth.uid
+        && approvedMerchant(request.auth.uid)
+        && resource.data.status in ["Order Placed", "Preparing"]
+        && request.resource.data.merchantId == resource.data.merchantId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          "preparationTimeMinutes", "preparationTimeUpdatedAt", "status", "statusUpdatedAt"
+        ])
+        && (!("preparationTimeMinutes" in request.resource.data)
+          || (request.resource.data.preparationTimeMinutes is int
+            && request.resource.data.preparationTimeMinutes >= 5
+            && request.resource.data.preparationTimeMinutes <= 180))
+        && (!("status" in request.resource.data)
+          || request.resource.data.status in ["Preparing", "Ready"]);
+    }
+
+    // Legacy collection is read-only for merchants; no new orders should be written here.
+    match /merchantOrders/{orderId} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.merchantId == request.auth.uid && approvedMerchant(request.auth.uid));
+      allow update, create, delete: if isAdmin();
+    }
+
+    match /supportMessages/{messageId} {
+      allow read: if signedIn()
+        && (isAdmin() || resource.data.customerUid == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 1000
+        && (
+          (isAdmin()
+            && request.resource.data.senderRole == "admin"
+            && request.resource.data.senderUid == request.auth.uid)
+          || (request.resource.data.senderRole == "customer"
+            && request.resource.data.senderUid == request.auth.uid
+            && request.resource.data.customerUid == request.auth.uid)
+        );
+      allow update, delete: if false;
+    }
+
+    // Admin identity records are not readable from client apps.
+    match /admins/{uid} {
+      allow read, write: if false;
+    }
+
+    // Unlisted collections (offers, staff, payouts, etc.) remain denied until
+    // their data model and role-specific access are implemented and tested.
+  }
+}

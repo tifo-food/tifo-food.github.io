@@ -147,6 +147,22 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Private customer contact details are separated from merchant-readable orders.
+    // Only the customer who owns the order and TIFO Admin can read this document.
+    match /orderPrivate/{orderId} {
+      allow create: if signedIn()
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.orderId == orderId
+        && request.resource.data.keys().hasOnly([
+          "orderId", "customerUid", "phone", "createdAt"
+        ])
+        && request.resource.data.phone is string
+        && request.resource.data.phone.matches("^[6-9][0-9]{9}$");
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.customerUid == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
     // Admin identity records are not readable from client apps.
     match /admins/{uid} {
       allow read, write: if false;

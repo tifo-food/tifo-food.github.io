@@ -68,21 +68,30 @@ service cloud.firestore {
         && request.resource.data.customerUid == request.auth.uid
         && request.resource.data.orderId == orderId
         && request.resource.data.keys().hasAll([
-          "orderId", "createdAt", "name", "phone", "address",
+          "orderId", "createdAt", "name", "address",
           "items", "total", "status", "customerUid"
         ])
         && request.resource.data.orderId is string
         && request.resource.data.name is string
-        && request.resource.data.phone is string
         && request.resource.data.address is string
         && request.resource.data.items is list
         && request.resource.data.total is number
-        && request.resource.data.status is string;
+        && request.resource.data.status is string
+        // Marketplace orders must not store a customer phone in the merchant-readable order.
+        && (("merchantId" in request.resource.data)
+          ? (request.resource.data.merchantId is string
+            && approvedMerchant(request.resource.data.merchantId)
+            && !("phone" in request.resource.data)
+            && !("customerPhone" in request.resource.data))
+          : ("phone" in request.resource.data
+            && request.resource.data.phone is string));
       allow read: if isAdmin()
         || (signedIn() && resource.data.customerUid == request.auth.uid)
         || (signedIn()
           && resource.data.merchantId == request.auth.uid
-          && approvedMerchant(request.auth.uid));
+          && approvedMerchant(request.auth.uid)
+          && !("phone" in resource.data)
+          && !("customerPhone" in resource.data));
       allow update, delete: if isAdmin();
       allow update: if signedIn()
         && resource.data.merchantId == request.auth.uid
@@ -103,7 +112,11 @@ service cloud.firestore {
     // Legacy collection is read-only for merchants; no new orders should be written here.
     match /merchantOrders/{orderId} {
       allow read: if isAdmin()
-        || (signedIn() && resource.data.merchantId == request.auth.uid && approvedMerchant(request.auth.uid));
+        || (signedIn()
+          && resource.data.merchantId == request.auth.uid
+          && approvedMerchant(request.auth.uid)
+          && !("phone" in resource.data)
+          && !("customerPhone" in resource.data));
       allow update, create, delete: if isAdmin();
     }
 

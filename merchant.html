@@ -21,6 +21,51 @@ button:not(.secondary){box-shadow:0 4px 12px #d94e2820}
 #openDays input{width:auto;accent-color:var(--green)}
 @media(max-width:560px){#openDays{grid-template-columns:repeat(2,minmax(0,1fr))}.hero h1{font-size:22px}}
 
+
+/* TIFO Merchant Portal — premium dashboard refresh */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
+:root{--bg:#f5f7f5;--ink:#17251e;--muted:#718078;--green:#e6532f;--dark:#14231c;--line:#e6ece7;--red:#e6532f}
+body{font-family:'DM Sans',Inter,Arial,sans-serif;background:radial-gradient(circle at 8% 0%,#fff3e9 0,transparent 28%),#f5f7f5;color:#1b2a22}
+.top{padding:17px max(18px,calc((100% - 1160px)/2));background:linear-gradient(112deg,#14231c 0%,#203b2d 64%,#a94327 140%);box-shadow:0 8px 26px #16251d20}
+.brand{font-family:Manrope,sans-serif;font-size:27px;letter-spacing:2px}.brand small{font-size:9px;letter-spacing:2.3px;color:#ffb89e}
+.top a{padding:10px 14px;border:1px solid #ffffff35;border-radius:12px;background:#ffffff12;font-weight:700}
+.wrap{max-width:1160px;margin:28px auto;padding:0 20px}
+.hero{position:relative;overflow:hidden;padding:30px 32px;border:1px solid #f0d3c4;border-radius:24px;background:linear-gradient(115deg,#fff8f1 0%,#ffe7da 58%,#f8c7ad 100%);box-shadow:0 14px 35px #65361a0d}
+.hero:after{content:"TIFO";position:absolute;right:24px;bottom:-28px;font:900 96px Manrope,sans-serif;letter-spacing:-7px;color:#a7442410;pointer-events:none}
+.hero h1{font:800 clamp(23px,3vw,32px) Manrope,sans-serif;letter-spacing:-1px;color:#2a211c;margin-bottom:9px}.hero p{max-width:650px;color:#765548;font-size:14px}
+.card{border:1px solid #e7ece7;border-radius:19px;background:#fff;box-shadow:0 8px 28px #18291e08;padding:22px}
+.card h2{font:800 18px Manrope,sans-serif;letter-spacing:-.35px;color:#1c2a22}
+.sub{font-size:12px;line-height:1.6;color:#78847d}
+.field{margin:14px 0}.field label{font-size:11px;letter-spacing:.15px;color:#526158}
+.field input,.field select,.field textarea{border:1px solid #dfe7e1;border-radius:12px;padding:12px 13px;background:#fbfdfb;color:#203027;font-size:13px;transition:border .15s,box-shadow .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#e6532f;box-shadow:0 0 0 3px #e6532f18;outline:0}
+button{border-radius:11px;background:linear-gradient(135deg,#ee6743,#d94a27);padding:11px 16px;font-size:12px;font-weight:800;box-shadow:0 5px 13px #d94a2720;transition:transform .16s,box-shadow .16s}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 18px #d94a2730}
+button.secondary{background:#f0f4f1;color:#34483b;border:1px solid #e2e9e3;box-shadow:none}
+button.secondary:hover:not(:disabled){background:#e8efea;box-shadow:none}
+.notice{border:1px solid #f1ddc8;border-radius:13px;background:#fff8ef;color:#82542f;padding:13px 15px;font-size:12px}
+.error{background:#fff0ed;border-color:#f3c8bf;color:#a8321c}
+.pill{border:1px solid #f1d2c5;background:#fff0e9;color:#b7482a;padding:7px 11px;border-radius:30px;font-size:10px;letter-spacing:.3px}
+.steps{gap:8px;margin:20px 0}.step{border:1px solid #e4eae5;background:#fff;color:#718078;padding:10px 14px}.step.active,.step.done{border-color:#f2c9b8;background:#fff0e9;color:#b7482a}
+.dashgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.dashgrid>.card{min-height:116px;padding:17px;border-radius:17px;background:linear-gradient(150deg,#fff 0%,#fbfdfb 100%)}
+.dashgrid>.card:nth-child(1){border-top:3px solid #3484df}.dashgrid>.card:nth-child(2){border-top:3px solid #e59a34}.dashgrid>.card:nth-child(3){border-top:3px solid #16965a}.dashgrid>.card:nth-child(4){border-top:3px solid #8c67c8}
+.metric{font:800 26px Manrope,sans-serif;color:#1d3025;margin:8px 0 4px}
+#dashboard>.card{padding:22px;border-radius:22px}
+#dashboard .grid>.card{padding:19px}
+#dashboard .grid>.card h2{margin-bottom:5px}
+#menuList .menuitem,.menuitem{padding:12px 0;border-bottom:1px solid #edf1ed}
+.menuitem img{width:58px;height:58px;border-radius:13px;border:1px solid #edf0ed}
+.orderitem{background:#fbfcfb;border:1px solid #e7ece7;border-radius:14px;margin:10px 0;padding:15px!important}
+.orderitem>div:first-child b:first-child{font:800 13px Manrope,sans-serif;color:#203127}
+.orderitem>div:first-child b:last-child{font:800 16px Manrope,sans-serif;color:#16834b}
+.orderitem select{border:1px solid #dfe7e1;border-radius:9px;background:#fff;color:#33453a;padding:9px!important;font:600 11px 'DM Sans',sans-serif}
+#approvalGate{border-color:#f0d8a9;background:#fff8e9}
+#globalMsg{position:sticky;bottom:12px;z-index:10;box-shadow:0 8px 25px #17251e18}
+.photo-preview{border-radius:13px;border:1px solid #e5ebe6}
+@media(max-width:850px){.dashgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.top{padding:13px 16px}.brand{font-size:23px}.top a{font-size:10px;padding:8px 10px}.wrap{margin:15px auto;padding:0 12px}.hero{padding:22px 20px;border-radius:19px}.hero:after{font-size:64px;right:12px}.card{padding:16px;border-radius:16px}.dashgrid{gap:9px}.dashgrid>.card{padding:13px;min-height:105px}.metric{font-size:22px}#dashboard>.card{padding:15px}#dashboard .grid>.card{padding:14px}.orderitem{padding:12px!important}.orderitem>div:nth-child(3){align-items:stretch!important}.orderitem select{max-width:100%}.steps{padding-bottom:3px}.step{font-size:10px;padding:9px 11px}}
+
 </style></head><body>
 <header class="top"><div class="brand">TIFO<small>MERCHANT PARTNER</small></div><a href="/">Customer Website ↗</a></header>
 <main class="wrap">

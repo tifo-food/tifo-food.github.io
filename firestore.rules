@@ -40,8 +40,17 @@ service cloud.firestore {
         || ownsMerchant(merchantId)
         || resource.data.status == "approved";
       allow create: if ownsMerchant(merchantId)
+        && request.resource.data.keys().hasOnly([
+          "merchantId", "shopName", "shopType", "address", "city", "pin",
+          "logoUrl", "openingTime", "closingTime", "openDays", "status", "createdAt"
+        ])
         && request.resource.data.merchantId == merchantId
-        && request.resource.data.status == "pending";
+        && request.resource.data.status == "pending"
+        && request.resource.data.shopName is string
+        && request.resource.data.shopType is string
+        && request.resource.data.address is string
+        && request.resource.data.city is string
+        && request.resource.data.pin is string;
       allow update, delete: if isAdmin();
     }
 

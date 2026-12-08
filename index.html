@@ -306,6 +306,21 @@ main{max-width:900px;padding:0 0 28px}
 .market-page-head{display:flex;justify-content:space-between;align-items:center;padding:13px 15px;background:white;position:sticky;top:0;z-index:5;border-bottom:1px solid #eee}.market-page-head button{border:0;background:#fff0e9;color:#b84d38;padding:9px 12px;border-radius:10px;font-weight:800;font-size:12px}
 .market-detail-cover{width:100%;height:190px;object-fit:cover;background:#eee}.market-detail-info{background:white;padding:16px;margin-bottom:12px}.market-detail-info h1{font-size:22px;margin:0 0 7px}.market-menu-group{padding:0 13px}.market-menu-group h3{margin:19px 2px 10px;font-size:16px}.market-menu-item{display:flex;gap:12px;background:white;border-radius:14px;padding:12px;margin-bottom:10px;align-items:center;border:1px solid #f0eeec}.market-menu-item img{width:108px;height:100px;object-fit:cover;border-radius:11px;background:#eee}.market-menu-copy{flex:1;min-width:0}.market-menu-copy b{font-size:14px}.market-menu-copy p{font-size:11px;color:#777;margin:5px 0}.market-menu-price{font-weight:900;margin-top:7px}.market-add{border:1px solid #d96b55;color:#d96b55;background:white;border-radius:8px;padding:7px 15px;font-weight:900;margin-top:7px}.market-qty{display:flex;gap:12px;align-items:center;margin-top:7px}.market-qty button{border:0;background:#fff0e9;color:#c65d47;border-radius:8px;padding:6px 11px;font-weight:900}
 .market-cart-body{padding:14px}.market-cart-item{display:flex;gap:12px;padding:13px;background:white;border-radius:14px;margin-bottom:11px}.market-cart-item img{width:88px;height:88px;object-fit:cover;border-radius:10px}.market-cart-item>div{flex:1}.market-cart-item small{display:block;color:#777;margin-top:4px}.market-notes,.market-bill,.market-checkout{background:white;border-radius:15px;padding:16px;margin:13px 0}.market-bill .rowline{font-size:13px}.market-checkout input,.market-checkout textarea{width:100%;margin:5px 0 10px;padding:12px;border:1px solid #eee;border-radius:9px}.market-place{width:100%;background:#d96b55;color:white;border:0;border-radius:12px;padding:15px;font-weight:900;margin-top:10px}
+ .market-logo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:13px;padding:2px 14px 12px}
+.market-logo-card{border:1px solid #f0e8e1;background:#fff;border-radius:16px;min-height:112px;padding:12px;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 12px #00000008}
+.market-logo-card img{width:76px;height:76px;border-radius:50%;object-fit:cover;border:1px solid #eee;background:#fff}
+.market-logo-fallback{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:#fff0e9;color:#ed3e13;font-size:34px}
+.market-category-head{padding:14px 16px 8px;background:#fff}
+.market-category-head h1{font-size:23px;margin:4px 0}
+.market-category-head p{font-size:12px;color:#766e66;margin:0}
+.market-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:12px}
+.market-category-item{background:#fff;border:1px solid #eee5dd;border-radius:15px;overflow:hidden;min-width:0}
+.market-category-item>img,.market-category-photo-fallback{width:100%;height:145px;object-fit:cover;display:grid;place-items:center;background:#fff0e9;color:#b75b47;font-size:34px}
+.market-category-copy{padding:10px}
+.market-category-copy b{display:block;font-size:14px;line-height:1.35}
+.market-category-copy .market-category-price{font-weight:900;color:#ed3e13;margin:6px 0}
+.market-category-copy button{width:100%;border:0;border-radius:9px;background:#078345;color:#fff;font-weight:900;padding:9px}
+.market-category-empty{padding:35px 18px;text-align:center;color:#766e66;grid-column:1/-1;background:#fff;border-radius:14px}
 @media(min-width:760px){.tifo-home-head,.tifo-search-row,.tifo-filter-row,.tifo-hero-banner,.tifo-home-section,.tifo-send-card{max-width:760px;margin-left:auto;margin-right:auto}.tifo-restaurants-section{max-width:100%;padding-left:max(calc((100% - 760px)/2),15px);padding-right:max(calc((100% - 760px)/2),15px)}.market-shop-list{grid-template-columns:repeat(2,minmax(0,1fr));max-width:760px;margin:auto}.tifo-category-strip{justify-content:space-between}.tifo-hero-banner{min-height:220px}}
 @media(max-width:760px){main{padding:0 0 20px}.topbar{padding:8px 12px}.logo{font-size:19px}.topbar nav{display:none}.cart-top{padding:8px 11px}.market-shop-visual{height:165px}}
 </style>
@@ -378,12 +393,17 @@ main{max-width:900px;padding:0 0 28px}
  </div></section>
  <button class="tifo-send-card" onclick="openPage('parcel')"><span class="tifo-send-icon">📦</span><span><small>NEED TO SEND SOMETHING?</small><b>Send Anything</b><em>Parcel · Documents · Lunch Box · More</em></span><strong>Book now <b>→</b></strong></button>
  <section class="tifo-home-section" id="tifoDishSection"><div class="tifo-section-title"><div><small>MADE FRESH BY LOCAL SHOPS</small><h2>Popular dishes</h2></div><span>From our partners</span></div><div class="tifo-dish-strip" id="marketPopularDishes"><div class="market-loading">Loading dishes...</div></div></section>
- <section class="tifo-home-section tifo-restaurants-section" id="marketRestaurants"><div class="tifo-section-title"><div><small>DISCOVER YOUR NEIGHBOURHOOD</small><h2>Restaurants near you</h2><p id="marketShopCount">Finding local shops...</p></div><button class="tifo-sort" onclick="marketShowSort()">☷ Filters</button></div><div class="tifo-filter-chips"><button onclick="marketCategory('All')" class="active">All restaurants</button><button onclick="marketCategory('Pure Veg')">Pure veg</button><button onclick="marketCategory('Fast Food')">Fast delivery</button><button onclick="marketCategory('Sweets')">Top categories</button></div><div id="marketShopList" class="market-shop-list"><div class="market-loading">Nearby restaurants load ho rahe hain...</div></div></section>
+ <section class="tifo-home-section tifo-restaurants-section" id="marketRestaurants"><div class="tifo-section-title"><div><small>DISCOVER YOUR NEIGHBOURHOOD</small><h2>Our partner shops</h2><p id="marketShopCount">Finding local shops...</p></div><button class="tifo-sort" onclick="marketShowSort()">☷ Filters</button></div><div class="tifo-filter-chips"><button onclick="marketShowShops()" class="active">All shops</button><button onclick="marketCategory('Pure Veg')">Pure veg dishes</button><button onclick="marketCategory('Fast Food')">Fast food dishes</button><button onclick="marketCategory('Sweets')">Sweet dishes</button></div><div id="marketShopList" class="market-shop-list"><div class="market-loading">Nearby restaurants load ho rahe hain...</div></div></section>
  <div class="tifo-footer-note">Made with ❤️ by TIFO · Food delivery & Send Anything</div>
 </section>
 <section class="page" id="market-shop">
  <div class="market-page-head"><button onclick="openPage('home')">← Back</button><button onclick="openPage('market-cart')">🛒 Cart <span id="marketCartCount2">0</span></button></div>
  <div id="marketShopDetail"></div>
+</section>
+<section class="page" id="market-category">
+ <div class="market-page-head"><button onclick="openPage('home')">← Back to home</button><button onclick="openPage('market-cart')">🛒 Cart <span id="marketCartCount3">0</span></button></div>
+ <div class="market-category-head"><small>EXPLORE FOOD</small><h1 id="marketCategoryTitle">All dishes</h1><p id="marketCategorySubtitle">Matching dishes from approved TIFO partner shops</p></div>
+ <div id="marketCategoryItems" class="market-category-grid"><div class="market-loading">Loading dishes...</div></div>
 </section>
 <section class="page" id="market-cart">
  <div class="market-page-head"><button onclick="openPage('market-shop')">← Back to shop</button><b>My Cart</b><button onclick="marketClearCart()">Clear</button></div>
@@ -1475,10 +1495,11 @@ if ("serviceWorker" in navigator) {
 let marketShops=[],marketMenusByShop={},marketAllDishes=[],marketMenu=[],marketActiveShop=null,marketCart=JSON.parse(localStorage.getItem("tifoMarketCart")||"[]"),marketFilter="All";
 function marketEsc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function marketSave(){localStorage.setItem("tifoMarketCart",JSON.stringify(marketCart));marketUpdateCount();}
-function marketUpdateCount(){const n=marketCart.reduce((a,x)=>a+x.qty,0);["marketCartCount","marketCartCount2"].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=n;});}
+function marketUpdateCount(){const n=marketCart.reduce((a,x)=>a+x.qty,0);["marketCartCount","marketCartCount2","marketCartCount3"].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=n;});}
 function marketFocusSearch(){document.getElementById("marketSearch")?.focus();}
 function marketShowSort(){const choice=prompt("Filter likhein: All, Pure Veg, Fast Food, Sweets, South Indian");if(choice)marketCategory(choice.trim());}
-function marketCategory(c){marketFilter=c;document.querySelectorAll("[data-market-filter]").forEach(b=>b.classList.toggle("active",b.dataset.marketFilter===c));marketRenderShops();document.getElementById("marketRestaurants")?.scrollIntoView({behavior:"smooth"});}
+function marketCategory(c){marketFilter=c;document.querySelectorAll("[data-market-filter]").forEach(b=>b.classList.toggle("active",b.dataset.marketFilter===c));openPage("market-category");marketRenderCategoryDishes();}
+function marketShowShops(){marketFilter="All";document.querySelectorAll("[data-market-filter]").forEach(b=>b.classList.toggle("active",b.dataset.marketFilter==="All"));openPage("home");document.getElementById("marketRestaurants")?.scrollIntoView({behavior:"smooth"});}
 async function marketLoadShops(){
  const host=document.getElementById("marketShopList");if(typeof tifoDb==="undefined"||!tifoDb){host.innerHTML='<div class="market-empty">Firebase connect nahi hua. Refresh karke dobara try karein.</div>';return;}
  try{
@@ -1490,17 +1511,44 @@ async function marketLoadShops(){
   marketRenderShops();marketRenderPopularDishes();
  }catch(e){host.innerHTML='<div class="market-empty">Restaurants load nahi hue. Firestore read permission check karein.<br><small>'+marketEsc(e.message)+'</small></div>';}
 }
-function marketMatchesShop(shop,q){const menu=marketMenusByShop[shop.id]||[];const hay=[shop.shopName,shop.shopType,shop.city,shop.address,...menu.flatMap(x=>[x.name,x.category])].join(" ").toLowerCase();const categoryHay=[shop.shopType,...menu.map(x=>x.category)].join(" ").toLowerCase();const category=marketFilter==="All"||categoryHay.includes(marketFilter.toLowerCase())||(marketFilter==="Pure Veg"&&/pure veg/i.test(shop.shopType||""));return category&&(!q||hay.includes(q));}
+function marketMatchesShop(shop,q){const menu=marketMenusByShop[shop.id]||[];const hay=[shop.shopName,shop.shopType,shop.city,shop.address,...menu.flatMap(x=>[x.name,x.category])].join(" ").toLowerCase();return !q||hay.includes(q);}
 function marketRenderShops(){
  const host=document.getElementById("marketShopList");if(!host)return;
  const q=(document.getElementById("marketSearch")?.value||"").trim().toLowerCase();
  const list=marketShops.filter(x=>marketMatchesShop(x,q));
- const count=document.getElementById("marketShopCount");if(count)count.textContent=list.length+" verified local shops";
- host.innerHTML=list.length?list.map(x=>{
-  const menu=marketMenusByShop[x.id]||[],hero=menu.find(m=>m.photoUrl)?.photoUrl||x.logoUrl||"";
-  const isVeg=/pure veg/i.test(x.shopType||"");
-  return '<article class="market-shop-card" onclick="marketOpenShop(\''+marketEsc(x.id)+'\')"><div class="market-shop-visual">'+(hero?'<img class="market-shop-cover" src="'+marketEsc(hero)+'" alt="'+marketEsc(x.shopName||"Shop")+'" loading="lazy" onerror="this.outerHTML=\'<div class=&quot;market-shop-placeholder&quot;>🍽️</div>\'">':'<div class="market-shop-placeholder">🍽️</div>')+(isVeg?'<span class="market-shop-offer">PURE VEG</span>':'')+'</div><div class="market-shop-info"><div class="market-shop-topline"><div><h3>'+marketEsc(x.shopName||"Restaurant")+'</h3><p class="market-shop-type">'+marketEsc(x.shopType||"Restaurant")+'</p></div><span class="market-shop-distance">'+marketEsc(x.city||"Local area")+'</span></div><div class="market-shop-meta"><span>🍴 '+menu.length+' menu items</span><span>🕒 '+marketEsc(x.openingTime||"Hours vary")+' – '+marketEsc(x.closingTime||"")+'</span></div><span class="market-shop-tag">✓ TIFO approved partner</span></div></article>';
- }).join(""):'<div class="market-empty">Is filter mein abhi koi approved shop nahi mili. All restaurants check karein ya baad mein dobara dekhein.</div>';
+ const count=document.getElementById("marketShopCount");if(count)count.textContent=list.length+" approved shops";
+ host.className="market-logo-grid";
+ host.innerHTML=list.length?list.map(x=>'<button type="button" class="market-logo-card" onclick="marketOpenShop(\\''+marketEsc(x.id)+'\\')" aria-label="Open shop menu">'+(x.logoUrl?'<img src="'+marketEsc(x.logoUrl)+'" alt="Shop logo" loading="lazy" onerror="this.outerHTML=\\'<span class=&quot;market-logo-fallback&quot;>🍽️</span>\\'">':'<span class="market-logo-fallback">🍽️</span>')+'</button>').join(""):'<div class="market-empty">Abhi koi approved shop available nahi hai.</div>';
+}
+function marketDishMatchesCategory(item,category){
+ if(category==="All")return true;
+ const shop=marketShops.find(x=>x.id===item.merchantId);
+ if(category==="Pure Veg")return /pure\\s*veg/i.test(shop?.shopType||"");
+ const hay=((item.category||"")+" "+(item.name||"")).toLowerCase();
+ const rules={"Pizza":/pizza/,"Burger":/burger|sandwich/,"Biryani":/biryani/,"Chinese":/chinese|noodles|manchurian|fried rice|momos/,"South Indian":/south indian|dosa|idli|uttapam|vada|sambar/,"Sweets":/sweet|dessert|mithai|halwa|gulab jamun|rasgulla|jalebi|kheer/,"Snacks":/snack|chaat|samosa|kachori|pakora|momos|roll|fries/,"Fast Food":/fast food|pizza|burger|sandwich|roll|momos|fries/};
+ return (rules[category]||new RegExp(marketEsc(category),"i")).test(hay);
+}
+function marketRenderCategoryDishes(){
+ const host=document.getElementById("marketCategoryItems");if(!host)return;
+ const title=document.getElementById("marketCategoryTitle"),subtitle=document.getElementById("marketCategorySubtitle"),category=marketFilter||"All";
+ if(title)title.textContent=category==="All"?"All dishes":category+" dishes";
+ if(subtitle)subtitle.textContent="Approved partner shops ke matching food items";
+ const items=marketAllDishes.filter(x=>x.available!==false&&marketDishMatchesCategory(x,category));
+ host.innerHTML=items.length?items.map(x=>{
+  const inCart=marketCart.find(c=>c.id===x.id);
+  const photo=x.photoUrl?'<img src="'+marketEsc(x.photoUrl)+'" alt="'+marketEsc(x.name||"Food item")+'" loading="lazy" onerror="this.outerHTML=\\'<div class=&quot;market-category-photo-fallback&quot;>🍽️</div>\\'">':'<div class="market-category-photo-fallback">🍽️</div>';
+  const control=inCart?'<button type="button" onclick="marketCategoryChangeQty(\\''+marketEsc(x.id)+'\\',1,\\''+marketEsc(x.merchantId)+'\\')">Added · '+inCart.qty+'  +</button>':'<button type="button" onclick="marketCategoryAdd(\\''+marketEsc(x.id)+'\\',\\''+marketEsc(x.merchantId)+'\\')">ADD +</button>';
+  return '<article class="market-category-item">'+photo+'<div class="market-category-copy"><b>'+marketEsc(x.name||"Food item")+'</b><div class="market-category-price">₹'+Number(x.price||0).toFixed(2)+'</div>'+control+'</div></article>';
+ }).join(""):'<div class="market-category-empty">Is category mein abhi koi approved shop ka item available nahi hai.</div>';
+}
+function marketCategoryAdd(itemId,merchantId){
+ const shop=marketShops.find(x=>x.id===merchantId),item=(marketMenusByShop[merchantId]||[]).find(x=>x.id===itemId);if(!shop||!item)return;
+ if(marketCart.length&&marketCart[0].merchantId!==merchantId){if(!confirm("Aapke cart mein doosri shop ka item hai. Nayi shop se order karne ke liye purana cart clear karein?"))return;marketCart=[];}
+ const found=marketCart.find(x=>x.id===itemId);if(found)found.qty++;else marketCart.push({id:item.id,merchantId,shopName:shop.shopName,name:item.name,category:item.category||"",price:Number(item.price||0),photoUrl:item.photoUrl||"",description:item.description||"",qty:1});
+ marketSave();marketRenderCategoryDishes();
+}
+function marketCategoryChangeQty(itemId,delta,merchantId){
+ const item=marketCart.find(x=>x.id===itemId&&x.merchantId===merchantId);if(!item)return;item.qty+=delta;if(item.qty<=0)marketCart=marketCart.filter(x=>!(x.id===itemId&&x.merchantId===merchantId));marketSave();marketRenderCategoryDishes();
 }
 function marketRenderPopularDishes(){
  const host=document.getElementById("marketPopularDishes");if(!host)return;

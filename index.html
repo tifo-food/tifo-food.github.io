@@ -1523,7 +1523,7 @@ function marketRenderShops(){
 function marketDishMatchesCategory(item,category){
  if(category==="All")return true;
  const shop=marketShops.find(x=>x.id===item.merchantId);
- if(category==="Pure Veg")return /pure\\s*veg/i.test(shop?.shopType||"");
+ if(category==="Pure Veg")return /pure\s*veg/i.test(shop?.shopType||"");
  const hay=((item.category||"")+" "+(item.name||"")).toLowerCase();
  const rules={"Pizza":/pizza/,"Burger":/burger|sandwich/,"Biryani":/biryani/,"Chinese":/chinese|noodles|manchurian|fried rice|momos/,"South Indian":/south indian|dosa|idli|uttapam|vada|sambar/,"Sweets":/sweet|dessert|mithai|halwa|gulab jamun|rasgulla|jalebi|kheer/,"Snacks":/snack|chaat|samosa|kachori|pakora|momos|roll|fries/,"Fast Food":/fast food|pizza|burger|sandwich|roll|momos|fries/};
  return (rules[category]||new RegExp(marketEsc(category),"i")).test(hay);

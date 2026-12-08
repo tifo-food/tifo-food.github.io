@@ -1500,16 +1500,27 @@ function marketFocusSearch(){document.getElementById("marketSearch")?.focus();}
 function marketShowSort(){const choice=prompt("Filter likhein: All, Pure Veg, Fast Food, Sweets, South Indian");if(choice)marketCategory(choice.trim());}
 function marketCategory(c){marketFilter=c;document.querySelectorAll("[data-market-filter]").forEach(b=>b.classList.toggle("active",b.dataset.marketFilter===c));openPage("market-category");marketRenderCategoryDishes();}
 function marketShowShops(){marketFilter="All";document.querySelectorAll("[data-market-filter]").forEach(b=>b.classList.toggle("active",b.dataset.marketFilter==="All"));openPage("home");document.getElementById("marketRestaurants")?.scrollIntoView({behavior:"smooth"});}
-async function marketLoadShops(){
+let marketShopUnsub=null,marketMenuUnsubs=[];
+function marketLoadShops(){
  const host=document.getElementById("marketShopList");if(typeof tifoDb==="undefined"||!tifoDb){host.innerHTML='<div class="market-empty">Firebase connect nahi hua. Refresh karke dobara try karein.</div>';return;}
- try{
-  const snap=await tifoDb.collection("merchants").where("status","==","approved").get();
+ if(marketShopUnsub)marketShopUnsub();marketMenuUnsubs.forEach(u=>u&&u());marketMenuUnsubs=[];
+ marketShopUnsub=tifoDb.collection("merchants").where("status","==","approved").onSnapshot(snap=>{
   marketShops=snap.docs.map(d=>({id:d.id,...d.data()}));
-  const menuSnaps=await Promise.all(marketShops.map(x=>tifoDb.collection("merchantMenu").where("merchantId","==",x.id).get().catch(()=>null)));
-  marketAllDishes=[];marketMenusByShop={};
-  menuSnaps.forEach((ms,i)=>{const rows=ms?ms.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.available!==false):[];marketMenusByShop[marketShops[i].id]=rows;rows.forEach(x=>marketAllDishes.push({...x,merchantId:marketShops[i].id,shopName:marketShops[i].shopName}));});
-  marketRenderShops();marketRenderPopularDishes();
- }catch(e){host.innerHTML='<div class="market-empty">Restaurants load nahi hue. Firestore read permission check karein.<br><small>'+marketEsc(e.message)+'</small></div>';}
+  marketMenusByShop={};marketAllDishes=[];
+  marketMenuUnsubs.forEach(u=>u&&u());marketMenuUnsubs=[];
+  if(!marketShops.length){marketRenderShops();marketRenderPopularDishes();marketRenderCategoryDishes();return;}
+  let pending=marketShops.length;
+  marketShops.forEach(shop=>{
+   const unsub=tifoDb.collection("merchantMenu").where("merchantId","==",shop.id).onSnapshot(ms=>{
+    const rows=ms.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.available!==false);
+    marketMenusByShop[shop.id]=rows;
+    marketAllDishes=marketShops.flatMap(sh=>(marketMenusByShop[sh.id]||[]).map(item=>({...item,merchantId:sh.id,shopName:sh.shopName})));
+    if(pending>0)pending--;
+    marketRenderShops();marketRenderPopularDishes();marketRenderCategoryDishes();
+   },err=>{console.error("TIFO menu listener:",err);marketMenusByShop[shop.id]=[];if(pending>0)pending--;marketRenderShops();marketRenderCategoryDishes();});
+   marketMenuUnsubs.push(unsub);
+  });
+ },e=>{host.innerHTML='<div class="market-empty">Restaurants load nahi hue. Firestore read permission check karein.<br><small>'+marketEsc(e.message)+'</small></div>';});
 }
 function marketMatchesShop(shop,q){const menu=marketMenusByShop[shop.id]||[];const hay=[shop.shopName,shop.shopType,shop.city,shop.address,...menu.flatMap(x=>[x.name,x.category])].join(" ").toLowerCase();return !q||hay.includes(q);}
 function marketRenderShops(){

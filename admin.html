@@ -481,8 +481,18 @@ document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=
   const approve=e.target.closest("[data-merchant-approve]"),reject=e.target.closest("[data-merchant-reject]");const btn=approve||reject;if(!btn)return;
   const id=btn.dataset.merchantApprove||btn.dataset.merchantReject;const status=approve?"approved":"rejected";
   if(!confirm((approve?"Is shop ko approve":"Is shop ko reject")+" karna hai?"))return;
-  btn.disabled=true;try{await db.collection("merchants").doc(id).update({status,reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:auth.currentUser.uid});}
-  catch(err){alert("Status update nahi hua: "+err.message);btn.disabled=false;}
+  btn.disabled=true;try{
+   const merchantRef=db.collection("merchants").doc(id),publicRef=db.collection("publicShops").doc(id),batch=db.batch();
+   batch.update(merchantRef,{status,reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:auth.currentUser.uid});
+   if(status==="approved"){
+    const merchantSnap=await merchantRef.get();
+    if(!merchantSnap.exists)throw new Error("Merchant profile nahi mila.");
+    const md=merchantSnap.data();
+    // Publish logo only. No shop name, owner, phone, address, bank or licence details.
+    batch.set(publicRef,{merchantId:id,logoUrl:typeof md.logoUrl==="string"?md.logoUrl:"",status:"approved",updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+   }else{batch.delete(publicRef);}
+   await batch.commit();
+  }catch(err){alert("Shop status/public logo update nahi hua: "+err.message);btn.disabled=false;}
  });
  async function startAdmin(user){
   if(user.uid!==ADMIN_UID||user.email!==ADMIN_EMAIL){await auth.signOut();gate.style.display="grid";showError("Is account ko TIFO Admin permission nahi hai.");return;}

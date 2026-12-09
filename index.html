@@ -1499,19 +1499,19 @@ function marketRenderShops(){
  const count=document.getElementById("marketShopCount");if(count)count.textContent=list.length+" menus available";
  host.innerHTML=list.length?list.map(x=>{
   const logo=x.logoUrl||"";
-  return '<article class="market-shop-card" aria-label="Menu dekhein" onclick="marketOpenShop(\\''+marketEsc(x.id)+'\\')"><div class="market-shop-visual">'+(logo?'<img class="market-shop-cover" src="'+marketEsc(logo)+'" alt="Shop logo" loading="lazy" onerror="this.outerHTML=\\'<div class=&quot;market-shop-placeholder&quot;>🍽️</div>\\'">':'<div class="market-shop-placeholder">🍽️</div>')+'</div></article>';
+  return '<article class="market-shop-card" aria-label="Menu dekhein" onclick="marketOpenShop(\''+marketEsc(x.id)+'\')"><div class="market-shop-visual">'+(logo?'<img class="market-shop-cover" src="'+marketEsc(logo)+'" alt="Shop logo" loading="lazy" onerror="this.outerHTML=\'<div class=&quot;market-shop-placeholder&quot;>🍽️</div>\'">':'<div class="market-shop-placeholder">🍽️</div>')+'</div></article>';
  }).join(""):'<div class="market-empty">Abhi koi approved shop menu available nahi hai.</div>';
 }
 function marketRenderPopularDishes(){
  const host=document.getElementById("marketPopularDishes");if(!host)return;
  const items=marketAllDishes.filter(x=>x.photoUrl).slice(0,14);
- host.innerHTML=items.length?items.map(x=>'<article class="tifo-dish-card"><img src="'+marketEsc(x.photoUrl)+'" loading="lazy" alt="'+marketEsc(x.name||"Dish")+'"><div><b>'+marketEsc(x.name||"Dish")+'</b><small>₹'+Number(x.price||0).toFixed(0)+'</small><button onclick="marketOpenShop(\\''+marketEsc(x.merchantId)+'\\')">Menu dekhein</button></div></article>').join(""):'<div class="market-empty" style="min-width:100%">Partner shops ke menu photos yahan dikhai denge.</div>';
+ host.innerHTML=items.length?items.map(x=>'<article class="tifo-dish-card"><img src="'+marketEsc(x.photoUrl)+'" loading="lazy" alt="'+marketEsc(x.name||"Dish")+'"><div><b>'+marketEsc(x.name||"Dish")+'</b><small>₹'+Number(x.price||0).toFixed(0)+'</small><button onclick="marketOpenShop(\''+marketEsc(x.merchantId)+'\')">Menu dekhein</button></div></article>').join(""):'<div class="market-empty" style="min-width:100%">Partner shops ke menu photos yahan dikhai denge.</div>';
 }
 async function marketOpenShop(id){
  const shop=marketShops.find(x=>x.id===id);if(!shop)return;marketActiveShop=shop;marketMenu=marketMenusByShop[id]||[];
  openPage("market-shop");const host=document.getElementById("marketShopDetail");
  const groups=[...new Set(marketMenu.map(x=>x.category||"Other"))];
- const categoryNav=groups.map(c=>'<button class="market-menu-cat" onclick="document.getElementById(\\'menu-cat-'+marketEsc(c).replace(/[^a-z0-9]/gi,'')+'\\').scrollIntoView({behavior:\\'smooth\\',block:\\'start\\'})">'+marketEsc(c)+'</button>').join("");
+ const categoryNav=groups.map(c=>'<button class="market-menu-cat" onclick="document.getElementById(\'menu-cat-'+marketEsc(c).replace(/[^a-z0-9]/gi,'')+'\').scrollIntoView({behavior:\'smooth\',block:\'start\'})">'+marketEsc(c)+'</button>').join("");
  const menuHtml=groups.map(c=>'<section class="market-menu-group" id="menu-cat-'+marketEsc(c).replace(/[^a-z0-9]/gi,'')+'"><h3>'+marketEsc(c)+'</h3>'+marketMenu.filter(x=>(x.category||"Other")===c).map(x=>'<article class="market-menu-item">'+(x.photoUrl?'<img src="'+marketEsc(x.photoUrl)+'" alt="'+marketEsc(x.name||"Food item")+'" loading="lazy">':'<div class="market-menu-placeholder">🍽️</div>')+'<div class="market-menu-copy"><b>'+marketEsc(x.name||"Food item")+'</b><p>'+marketEsc(x.description||"Freshly prepared")+'</p><div class="market-menu-price">₹'+Number(x.price||0).toFixed(2)+'</div><div id="marketQty-'+marketEsc(x.id)+'">'+marketQtyControl(x.id)+'</div></div></article>').join("")+'</section>').join("");
  host.innerHTML=(shop.logoUrl?'<img class="market-detail-cover" src="'+marketEsc(shop.logoUrl)+'" alt="Shop logo">':'<div class="market-detail-cover market-detail-placeholder">🍽️</div>')+'<div class="market-menu-sticky">'+categoryNav+'</div>'+(menuHtml||'<div class="market-empty">Is menu mein abhi items available nahi hain.</div>');
 }

@@ -1484,7 +1484,7 @@ async function marketLoadShops(){
  try{
   // Public projection contains only the customer-visible shop name and logo.
   const snap=await tifoDb.collection("publicShops").where("status","==","approved").get();
-  marketShops=snap.docs.map(d=>({id:d.id,...d.data()}));
+  marketShops=snap.docs.map(d=>({id:d.id,...d.data()})).filter(shop=>shop.isOnline!==false);
   const menuSnaps=await Promise.all(marketShops.map(x=>tifoDb.collection("merchantMenu").where("merchantId","==",x.id).get().catch(()=>null)));
   marketAllDishes=[];marketMenusByShop={};
   menuSnaps.forEach((ms,i)=>{const rows=ms?ms.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.available!==false):[];marketMenusByShop[marketShops[i].id]=rows;rows.forEach(x=>marketAllDishes.push({...x,merchantId:marketShops[i].id,shopName:marketShops[i].shopName}));});

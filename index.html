@@ -1482,24 +1482,25 @@ function marketCategory(c){marketFilter=c;document.querySelectorAll("[data-marke
 async function marketLoadShops(){
  const host=document.getElementById("marketShopList");if(typeof tifoDb==="undefined"||!tifoDb){host.innerHTML='<div class="market-empty">Firebase connect nahi hua. Refresh karke dobara try karein.</div>';return;}
  try{
-  const snap=await tifoDb.collection("merchants").where("status","==","approved").get();
+  // Public projection contains only the customer-visible shop name and logo.
+  const snap=await tifoDb.collection("publicShops").where("status","==","approved").get();
   marketShops=snap.docs.map(d=>({id:d.id,...d.data()}));
   const menuSnaps=await Promise.all(marketShops.map(x=>tifoDb.collection("merchantMenu").where("merchantId","==",x.id).get().catch(()=>null)));
   marketAllDishes=[];marketMenusByShop={};
   menuSnaps.forEach((ms,i)=>{const rows=ms?ms.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.available!==false):[];marketMenusByShop[marketShops[i].id]=rows;rows.forEach(x=>marketAllDishes.push({...x,merchantId:marketShops[i].id,shopName:marketShops[i].shopName}));});
   marketRenderShops();marketRenderPopularDishes();
- }catch(e){host.innerHTML='<div class="market-empty">Restaurants load nahi hue. Firestore read permission check karein.<br><small>'+marketEsc(e.message)+'</small></div>';}
+ }catch(e){host.innerHTML='<div class="market-empty">Restaurants load nahi hue. Firestore publicShops / merchantMenu read permission check karein.<br><small>'+marketEsc(e.message)+'</small></div>';}
 }
-function marketMatchesShop(shop,q){const menu=marketMenusByShop[shop.id]||[];const hay=[shop.shopName,shop.shopType,shop.city,shop.address,...menu.flatMap(x=>[x.name,x.category])].join(" ").toLowerCase();const categoryHay=[shop.shopType,...menu.map(x=>x.category)].join(" ").toLowerCase();const category=marketFilter==="All"||categoryHay.includes(marketFilter.toLowerCase())||(marketFilter==="Pure Veg"&&/pure veg/i.test(shop.shopType||""));return category&&(!q||hay.includes(q));}
+function marketMatchesShop(shop,q){const menu=marketMenusByShop[shop.id]||[];const hay=[shop.shopName,...menu.flatMap(x=>[x.name,x.category])].join(" ").toLowerCase();const categoryHay=menu.map(x=>x.category||"").join(" ").toLowerCase();const category=marketFilter==="All"||categoryHay.includes(marketFilter.toLowerCase());return category&&(!q||hay.includes(q));}
 function marketRenderShops(){
  const host=document.getElementById("marketShopList");if(!host)return;
  const q=(document.getElementById("marketSearch")?.value||"").trim().toLowerCase();
  const list=marketShops.filter(x=>marketMatchesShop(x,q));
  const count=document.getElementById("marketShopCount");if(count)count.textContent=list.length+" verified local shops";
  host.innerHTML=list.length?list.map(x=>{
-  const menu=marketMenusByShop[x.id]||[],hero=menu.find(m=>m.photoUrl)?.photoUrl||x.logoUrl||"";
-  const isVeg=/pure veg/i.test(x.shopType||"");
-  return '<article class="market-shop-card" onclick="marketOpenShop(\''+marketEsc(x.id)+'\')"><div class="market-shop-visual">'+(hero?'<img class="market-shop-cover" src="'+marketEsc(hero)+'" alt="'+marketEsc(x.shopName||"Shop")+'" loading="lazy" onerror="this.outerHTML=\'<div class=&quot;market-shop-placeholder&quot;>🍽️</div>\'">':'<div class="market-shop-placeholder">🍽️</div>')+(isVeg?'<span class="market-shop-offer">PURE VEG</span>':'')+'</div><div class="market-shop-info"><div class="market-shop-topline"><div><h3>'+marketEsc(x.shopName||"Restaurant")+'</h3><p class="market-shop-type">'+marketEsc(x.shopType||"Restaurant")+'</p></div><span class="market-shop-distance">'+marketEsc(x.city||"Local area")+'</span></div><div class="market-shop-meta"><span>🍴 '+menu.length+' menu items</span><span>🕒 '+marketEsc(x.openingTime||"Hours vary")+' – '+marketEsc(x.closingTime||"")+'</span></div><span class="market-shop-tag">✓ TIFO approved partner</span></div></article>';
+  const menu=marketMenusByShop[x.id]||[];
+  const logo=x.logoUrl||"";
+  return '<article class="market-shop-card" onclick="marketOpenShop(\''+marketEsc(x.id)+'\')"><div class="market-shop-visual">'+(logo?'<img class="market-shop-cover" src="'+marketEsc(logo)+'" alt="'+marketEsc(x.shopName||"Shop")+'" loading="lazy" onerror="this.outerHTML=\'<div class=&quot;market-shop-placeholder&quot;>🏪</div>\'">':'<div class="market-shop-placeholder">🏪</div>')+'</div><div class="market-shop-info"><div class="market-shop-topline"><div><h3>'+marketEsc(x.shopName||"Shop")+'</h3></div></div><div class="market-shop-meta"><span>🍴 '+menu.length+' menu items</span></div><span class="market-shop-tag">✓ TIFO approved partner</span></div></article>';
  }).join(""):'<div class="market-empty">Is filter mein abhi koi approved shop nahi mili. All restaurants check karein ya baad mein dobara dekhein.</div>';
 }
 function marketRenderPopularDishes(){
@@ -1513,7 +1514,7 @@ async function marketOpenShop(id){
  const groups=[...new Set(marketMenu.map(x=>x.category||"Other"))];
  const categoryNav=groups.map(c=>'<button class="market-menu-cat" onclick="document.getElementById(\'menu-cat-'+marketEsc(c).replace(/[^a-z0-9]/gi,'')+'\').scrollIntoView({behavior:\'smooth\',block:\'start\'})">'+marketEsc(c)+'</button>').join("");
  const menuHtml=groups.map(c=>'<section class="market-menu-group" id="menu-cat-'+marketEsc(c).replace(/[^a-z0-9]/gi,'')+'"><h3>'+marketEsc(c)+'</h3>'+marketMenu.filter(x=>(x.category||"Other")===c).map(x=>'<article class="market-menu-item">'+(x.photoUrl?'<img src="'+marketEsc(x.photoUrl)+'" alt="'+marketEsc(x.name||"Food item")+'" loading="lazy">':'<div class="market-menu-placeholder">🍽️</div>')+'<div class="market-menu-copy"><b>'+marketEsc(x.name||"Food item")+'</b><p>'+marketEsc(x.description||"Freshly prepared by the shop")+'</p><div class="market-menu-price">₹'+Number(x.price||0).toFixed(2)+'</div><div id="marketQty-'+marketEsc(x.id)+'">'+marketQtyControl(x.id)+'</div></div></article>').join("")+'</section>').join("");
- host.innerHTML=(shop.logoUrl?'<img class="market-detail-cover" src="'+marketEsc(shop.logoUrl)+'" alt="'+marketEsc(shop.shopName)+'">':'<div class="market-detail-cover market-detail-placeholder">🍽️</div>')+'<div class="market-detail-info"><h1>'+marketEsc(shop.shopName||"Restaurant")+'</h1><div class="market-shop-meta">✓ TIFO approved · '+marketEsc(shop.shopType||"Restaurant")+' · '+marketEsc([shop.address,shop.city,shop.pin].filter(Boolean).join(", "))+'</div><div class="market-shop-meta" style="margin-top:7px">🕒 '+marketEsc(shop.openingTime||"")+' – '+marketEsc(shop.closingTime||"")+'</div></div><div class="market-menu-sticky">'+categoryNav+'</div>'+(menuHtml||'<div class="market-empty">Is shop ka menu abhi available nahi hai.</div>');
+ host.innerHTML=(shop.logoUrl?'<img class="market-detail-cover" src="'+marketEsc(shop.logoUrl)+'" alt="'+marketEsc(shop.shopName)+'">':'<div class="market-detail-cover market-detail-placeholder">🏪</div>')+'<div class="market-detail-info"><h1>'+marketEsc(shop.shopName||"Shop")+'</h1></div><div class="market-menu-sticky">'+categoryNav+'</div>'+(menuHtml||'<div class="market-empty">Is shop ka menu abhi available nahi hai.</div>');
 }
 function marketQtyControl(id){const x=marketCart.find(i=>i.id===id);return x?'<div class="market-qty"><button onclick="marketChangeQty(\''+id+'\',-1)">−</button><b>'+x.qty+'</b><button onclick="marketChangeQty(\''+id+'\',1)">+</button></div>':'<button class="market-add" onclick="marketAdd(\''+id+'\')">ADD +</button>';}
 function marketAdd(id){
